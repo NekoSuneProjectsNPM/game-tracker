@@ -1,18 +1,29 @@
 'use strict';
 const path=require('node:path');
 const {createDataStore}=require('./data-store');
-const FILE='genshin-impact.json';
+const FILE='genshin-impact.json',LIVE_GAME='genshin-impact';
 const GROUPS=Object.freeze({active:'Active',expired:'Expired',unknown:'Unknown'});
 const canonical=value=>String(value??'').trim().toLowerCase();
 
-function createCodes({cacheDir,githubToken,fetchImpl}={}){
+function createCodes({cacheDir,githubToken,fetchImpl,live}={}){
+ // Live NekoSune Game Tracker codes are merged over the JsonData archive (src/gametracker-live.js).
+ // live: 'auto' (default, refresh when the cache is stale) | true (download now) | false (archive only)
+ async function snapshot({live:mode='auto',refresh=false,signal}={}){
+  const doc=await archive({refresh,signal});
+  if(!live||mode===false)return doc;
+  return live.overlay(doc,LIVE_GAME,{refresh:refresh===true?true:mode,signal});
+ }
+ function watch(options={}){
+  if(!live)throw Error('Live updates are not available');
+  return live.watch({world:false,...options,games:[LIVE_GAME],merge:async()=>live.overlay(await archive(),LIVE_GAME,{refresh:false})});
+ }
   const data=createDataStore({
     gameId:'genshinimpact-codes', cacheDir, githubToken,fetchImpl,
     bundledDir:path.join(__dirname,'..','data','codes'),
     github:{owner:'NekoSuneProjectsNPM',repo:'game-tracker',branch:'JsonData',directory:'codes/games'},
     syncFiles:[FILE]
   });
-  async function snapshot({refresh=false,signal}={}){
+  async function archive({refresh=false,signal}={}){
     if(refresh)await data.sync({signal});
     const result=await data.get(FILE);
     for(const key of Object.values(GROUPS)){
@@ -55,7 +66,7 @@ function createCodes({cacheDir,githubToken,fetchImpl}={}){
     );
     return {query,total:matches.length,results:matches};
   }
-  return Object.freeze({
+  return Object.freeze({archive,watch,live:live||null,
     all,active:options=>grouped('active',options),expired:options=>grouped('expired',options),
     unknown:options=>grouped('unknown',options),get,search,snapshot,data,
     sync:options=>data.sync(options)
