@@ -1,7 +1,7 @@
 {
-  "name": "@nekosuneprojects/replace-me",
-  "version": "2.6.0",
-  "description": "Reusable game tracker starter: offline JSON, GitHub JSON sync, live NekoSune Game Tracker codes/world data, direct APIs and hybrid.",
+  "name": "@nekosuneprojects/toweroffantasy-api",
+  "version": "1.0.0",
+  "description": "Tower of Fantasy game info, redeem codes with live NekoSune Game Tracker updates, offline JSON cache and no API key.",
   "main": "index.js",
   "type": "commonjs",
   "repository": {
@@ -13,17 +13,15 @@
   },
   "funding": "https://github.com/NekoSuneProjectsNPM/game-tracker?sponsor",
   "keywords": [
-    "game",
-    "tracker",
-    "json",
-    "offline",
-    "github-sync",
-    "direct-api",
-    "hybrid",
+    "toweroffantasy",
+    "toweroffantasy-api",
+    "tof",
+    "codes",
+    "redeem-codes",
+    "game-tracker",
     "nekosuneprojects",
-    "live",
-    "realtime",
-    "codes"
+    "offline",
+    "json"
   ],
   "author": "NekoSuneVR",
   "license": "MIT",
