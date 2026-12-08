@@ -109,3 +109,23 @@ The example's `businessCard.charList` is empty; that is **not** evidence that th
 Enka's [API guidelines](https://github.com/EnkaNetwork/API-docs/blob/master/api.md) request a custom User-Agent, discourage mass UID enumeration, and describe a dynamic rate limit. The SDK caches by returned `ttl` in memory (maximum one hour) and coalesces duplicate in-flight lookups. There are no automatic retry loops and no persistent UID database. HTTP 400, 404, 424, 429, 500 and 503 become typed `EnkaError` exceptions including `retryAfter` if provided.
 
 `fetchImpl`, `enkaOptions.userAgent`, and `enkaOptions.timeoutMs` can be configured when constructing the SDK. Use a Node.js backend for this integration because browsers cannot set custom User-Agent headers. The live Endfield route is based on the supplied Enka response; automated unit tests mock the response rather than contacting Enka itself.
+
+## Live code updates (NekoSune Game Tracker)
+
+Codes are now kept up to date from https://gametracker.nekosunevr.co.uk with **no API key**. The keyless feed `/api/public/codes/{game}` is merged over the audited JsonData archive and the copy bundled in this package. Live records win, except that `expired` is final and a past `expiresAt` always means expired. Every download is cached on disk, so reads keep working offline.
+
+```js
+await tracker.codes.active();                 // refreshes the cached feed when it is older than 10 minutes
+await tracker.codes.active({ live: true });   // download now
+await tracker.codes.active({ live: false });  // archive only, no website request
+
+const watcher = tracker.watch({ intervalMs: 5 * 60 * 1000 });   // minimum 30 s; the timer is unref()'d
+watcher.on('codes', ({ added, expired }) => {
+  for (const c of added) console.log('New code', c.code);
+  for (const c of expired) console.log('Expired', c.code);
+});
+watcher.on('error', err => console.warn(err.message));
+// watcher.stop();
+```
+
+Options: `live: false` (or `NEKOSUNE_GAMETRACKER_LIVE=0`) never contacts the website; `liveMaxAgeMs` (default 600000); `gameTrackerApiKey: 'nst_...'` is optional and only used if the public feed is unavailable. `npm run update-data` refreshes the bundled `data/codes/*.json` from the website before a release.

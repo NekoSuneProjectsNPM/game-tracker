@@ -1,6 +1,6 @@
 {
   "name": "@nekosuneprojects/arknightsendfield-api",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Local-first Arknights: Endfield Operators and redeem codes, with optional Enka.Network UID business cards and public profiles.",
   "main": "index.js",
   "type": "commonjs",
@@ -10,7 +10,8 @@
   "scripts": {
     "check": "node scripts/validate-package.js",
     "test": "node --test",
-    "prepack": "npm run check && npm test"
+    "prepack": "npm run check && npm test",
+    "update-data": "node scripts/update-data.js"
   },
   "repository": {
     "type": "git",
@@ -35,7 +36,9 @@
     "uid",
     "player-profiles",
     "business-cards",
-    "achievements"
+    "achievements",
+    "live",
+    "realtime"
   ],
   "files": [
     "index.js",
