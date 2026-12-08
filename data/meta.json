@@ -1,0 +1,12 @@
+{
+  "name": "AION 2",
+  "title": "MMORPG by NCSOFT.",
+  "engine": "Unreal Engine 5",
+  "Platform": "Windows, iOS, Android",
+  "Genre": "MMORPG",
+  "developers": "NCSOFT",
+  "publisher": "NCSOFT",
+  "aliases": "AION2",
+  "description": "Live data covers event timers, daily reset and the server list from aion2.plaync.com.",
+  "url": "https://aion2.plaync.com/"
+}
