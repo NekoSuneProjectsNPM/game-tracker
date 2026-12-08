@@ -1,0 +1,14 @@
+{
+  "name": "Helldivers 2",
+  "title": "Co-op third-person shooter about the Galactic War for Super Earth.",
+  "engine": "Autodesk Stingray",
+  "Platform": "Windows, PlayStation 5, Xbox Series X|S",
+  "Release date": "February 8, 2024",
+  "Genre": "Third-person Shooter, Co-op",
+  "developers": "Arrowhead Game Studios",
+  "publisher": "Sony Interactive Entertainment",
+  "aliases": "HD2, Helldivers II",
+  "description": "Four-player co-op shooter in which Helldivers fight the Terminids, Automatons and Illuminate across a shared, community-driven Galactic War.",
+  "url": "https://www.playstation.com/games/helldivers-2/",
+  "liveData": "Galactic War, Major Orders and planet status via NekoSune Game Tracker (helldivers-2)"
+}

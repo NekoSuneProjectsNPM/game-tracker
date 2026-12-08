@@ -1,0 +1,14 @@
+{
+  "name": "ARC Raiders",
+  "title": "PvPvE extraction shooter set on a future Earth overrun by ARC machines.",
+  "engine": "Unreal Engine 5",
+  "Platform": "Windows, PlayStation 5, Xbox Series X|S",
+  "Release date": "October 30, 2025",
+  "Genre": "Extraction Shooter, PvPvE",
+  "developers": "Embark Studios",
+  "publisher": "Embark Studios",
+  "aliases": "ARC, Arc Raiders",
+  "description": "Raiders scavenge the surface of a ruined Earth while fighting the mechanised ARC threat and other players.",
+  "url": "https://arcraiders.com/",
+  "liveData": "Map events, items, ARCs, quests and traders via NekoSune Game Tracker (MetaForge)"
+}

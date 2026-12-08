@@ -1,0 +1,12 @@
+{
+  "name": "Guild Wars 2",
+  "title": "MMORPG by ArenaNet.",
+  "Platform": "Windows",
+  "Release date": "August 28, 2012",
+  "Genre": "MMORPG",
+  "developers": "ArenaNet",
+  "publisher": "NCSOFT",
+  "aliases": "GW2",
+  "description": "Online role-playing game. Live World vs. World matchups come from the official ArenaNet API v2 via NekoSune Game Tracker.",
+  "url": "https://www.guildwars2.com/"
+}
