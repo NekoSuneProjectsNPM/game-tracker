@@ -4,6 +4,43 @@
 
 Each tracker can use **bundled local JSON, GitHub-synced cached JSON, a verified direct API, or both**. No custom API URL is exposed to package consumers. API keys are required only for providers that need them. Local data works offline.
 
+## Live updates from NekoSune Game Tracker (2.6.0)
+
+Every package built from this template can read live, **keyless** data from https://gametracker.nekosunevr.co.uk through `src/gametracker-live.js` (identical in every package; change it here and copy it out):
+
+| Data | Website route | Configured in `src/data-source.js` |
+| --- | --- | --- |
+| Redeem / creator codes | `GET /api/public/codes/{game}` (falls back to `/api/v1/codes/{game}` with an optional `nst_` key) | `live.codeGames` |
+| World / event pages (Helldivers 2, Warframe, ARC Raiders, Fortnite shop, ...) | `GET /api/game-tracker?game={slug}` | `live.worldGames` |
+
+Each response is cached as JSON on disk (`<cacheDir>/.live/`), so reads keep working offline. Codes are layered: live feed → JsonData `codes/games/<game>.json` (GitHub) → bundled `data/codes/<game>.json`. Live records win, except that `expired` is final and a past `expiresAt` always means expired; archive-only codes are kept.
+
+```js
+const Fortnite = require('@nekosuneprojects/fortnite-api');
+const fortniteTracker = Fortnite();                      // no key
+
+await fortniteTracker.codes.active();                    // refreshes when the cache is >10 min old
+await fortniteTracker.world();                           // item shop (fortnite-shop)
+const watcher = fortniteTracker.watch({ intervalMs: 300000 });
+watcher.on('codes', ({ added, expired }) => console.log(added, expired));
+watcher.on('world', ({ profile }) => console.log(profile.highlights));
+watcher.on('error', err => console.warn(err.message));
+```
+
+`live: false` (or `NEKOSUNE_GAMETRACKER_LIVE=0`) turns all website traffic off. The website origin is fixed; there is no URL option.
+
+## Add a new game
+
+```bash
+git clone --branch TEMPLATE https://github.com/NekoSuneProjectsNPM/game-tracker.git helldivers2-api
+cd helldivers2-api && git checkout -b helldivers2-api
+node scripts/configure-game.js --id helldivers2 --name "Helldivers 2" --world helldivers-2
+node scripts/configure-game.js --id fortnite --name Fortnite --codes fortnite --world fortnite-shop   # another example
+npm test && npm run check
+```
+
+`configure-game.js` writes `src/data-source.js`, the package name/description/keywords/version (and lockfile), a game README, and bundles `meta.json` and code archives from a sibling `../JsonData` checkout. Add `games/<id>/meta.json` to JsonData first. Code slugs are the website's (`/api/public/codes`), world slugs are the website's world trackers (`/api/game-tracker`). `npm run update-data` refreshes bundled `data/codes/*.json` from the website before a release.
+
 ## Expected consumer experience (illustrative APEX package)
 
 Once a real `apex-api` tracker exists and its methods are implemented:
@@ -74,7 +111,6 @@ The `About()` method returns the complete `games/<gameId>/meta.json` object. If 
 
 Currently identified game metadata folders in `JsonData`: `arknightsendfield`, `fortnite`, `genshinimpact`, `honkaistarrail`, `nte`, `toweroffantasy`, `vrchat`, `warframe`, `wutheringwaves` and `zenlesszonezero`. Set `gameId` to the exact folder name in each future tracker branch. This doesn't create those tracker packages automatically.
 
-The `JsonData/codes/` directory is deliberately left untouched for later work.
 
 ## Missing JSON file downloads
 
@@ -129,7 +165,7 @@ JSON changes in `JsonData` are independent of npm versions. For offline use, rea
 - `cacheDir` can be set in the initial game tracker config for writable storage (for example in Docker). There is **no** custom remote API URL option.
 - Failed downloads do not replace an existing cached file. `get()` can still use previously stored data offline.
 - Sync does not automatically delete locally cached files removed from GitHub; this prevents unintended data loss. Future pruning should be explicit and opt-in.
-- Sync is **on demand** by design. It does not perform background polling or start network calls on package import. Applications may schedule their own refreshes if desired.
+- GitHub sync is **on demand** by design and no network call happens on import. Live website codes refresh on read when stale, and `watch()` polls only when you start it.
 - The source must be a readable public GitHub repository for unauthenticated syncing in the current template. GitHub rate limits apply.
 - Large trees may be truncated by GitHub; the synchronizer refuses incomplete trees instead of mistaking missing files for deletions. Each JSON file has a 5 MiB size limit in this starter.
 

@@ -26,7 +26,8 @@ test('downloads only changed GitHub JSON, persists and reads offline', async () 
   const fetchImpl = async url => {
     if (String(url).includes('/git/trees/')) return { ok:true, json:async()=>({ tree:[{ path:'data/warframe/meta.json', type:'blob', sha, size: content.length }] }) };
     downloads++;
-    return {ok:true, arrayBuffer:async()=>content};
+    // Files are read through the GitHub Git Blob API (works for private repos with githubToken).
+    return {ok:true, json:async()=>({ encoding:'base64', content: content.toString('base64') })};
   };
   try {
     const settings = { gameId:'warframe', cacheDir:dir, github:{owner:'NekoSuneProjectsNPM',repo:'gaming-infos',branch:'main',directory:'data/warframe'} };

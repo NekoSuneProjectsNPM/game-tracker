@@ -1,7 +1,7 @@
 {
   "name": "@nekosuneprojects/replace-me",
-  "version": "2.5.0",
-  "description": "Reusable game tracker starter for offline JSON, GitHub JSON sync, direct APIs, and hybrid game data.",
+  "version": "2.6.0",
+  "description": "Reusable game tracker starter: offline JSON, GitHub JSON sync, live NekoSune Game Tracker codes/world data, direct APIs and hybrid.",
   "main": "index.js",
   "type": "commonjs",
   "repository": {
@@ -20,7 +20,10 @@
     "github-sync",
     "direct-api",
     "hybrid",
-    "nekosuneprojects"
+    "nekosuneprojects",
+    "live",
+    "realtime",
+    "codes"
   ],
   "author": "NekoSuneVR",
   "license": "MIT",
@@ -37,7 +40,9 @@
   "scripts": {
     "test": "node --test",
     "check": "node scripts/validate-package.js",
-    "prepack": "npm run check && npm test"
+    "prepack": "npm run check && npm test",
+    "update-data": "node scripts/update-data.js",
+    "configure": "node scripts/configure-game.js"
   },
   "publishConfig": {
     "access": "public",
