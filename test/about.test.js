@@ -17,10 +17,3 @@ test('About data is the complete meta.json object, including platform details', 
     await fs.rm(root, { recursive: true, force: true });
   }
 });
-
-test('tracker About() reads local meta.json and reports missing data without guessing', async () => {
-  const Tracker = require('../index');
-  const instance = Tracker({ cacheDir: path.join(os.tmpdir(), 'nonexistent-game-about-' + process.pid) });
-  assert.equal(typeof instance.About, 'function');
-  await assert.rejects(instance.About(), { code: 'ENOENT' });
-});

@@ -1,0 +1,12 @@
+{
+  "name": "Clash Royale",
+  "title": "Supercell multiplayer mobile game.",
+  "Platform": "iOS, Android",
+  "Genre": "Mobile, Multiplayer",
+  "developers": "Supercell",
+  "publisher": "Supercell",
+  "aliases": "CR",
+  "image": "https://clashroyale.com/favicon.ico",
+  "description": "Clash Royale is a Supercell game supporting creator codes for eligible purchases.",
+  "url": "https://clashroyale.com/"
+}
