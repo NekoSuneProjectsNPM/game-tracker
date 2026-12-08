@@ -59,7 +59,7 @@ function createDataStore({ gameId, cacheDir, bundledDir, github, githubToken, sy
       try { entries = await fs.readdir(dir, { withFileTypes: true }); }
       catch (err) { if (err.code === 'ENOENT') return; throw err; }
       for (const entry of entries) {
-        if (entry.isSymbolicLink()) continue;
+        if (entry.isSymbolicLink() || entry.name.startsWith('.')) continue; // .live, .codes and .manifest.json are internal
         const rel = relative ? relative + '/' + entry.name : entry.name;
         if (entry.isDirectory()) await walk(path.join(dir, entry.name), rel);
         else if (entry.isFile() && rel.endsWith('.json') && rel !== '.manifest.json') {

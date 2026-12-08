@@ -1,11 +1,22 @@
 'use strict';
 const path=require('node:path');
 const {createDataStore}=require('./data-store');
-const FILE='honkai-star-rail.json', GROUPS={active:'Active',expired:'Expired',unknown:'Unknown'};
+const FILE='honkai-star-rail.json',LIVE_GAME='honkai-star-rail', GROUPS={active:'Active',expired:'Expired',unknown:'Unknown'};
 const norm=x=>String(x??'').trim().toLowerCase();
-function createCodes({cacheDir,githubToken,fetchImpl}={}){
+function createCodes({cacheDir,githubToken,fetchImpl,live}={}){
+ // Live NekoSune Game Tracker codes are merged over the JsonData archive (src/gametracker-live.js).
+ // live: 'auto' (default, refresh when the cache is stale) | true (download now) | false (archive only)
+ async function snapshot({live:mode='auto',refresh=false,signal}={}){
+  const doc=await archive({refresh,signal});
+  if(!live||mode===false)return doc;
+  return live.overlay(doc,LIVE_GAME,{refresh:refresh===true?true:mode,signal});
+ }
+ function watch(options={}){
+  if(!live)throw Error('Live updates are not available');
+  return live.watch({world:false,...options,games:[LIVE_GAME],merge:async()=>live.overlay(await archive(),LIVE_GAME,{refresh:false})});
+ }
  const data=createDataStore({gameId:'honkaistarrail-codes',cacheDir,githubToken,fetchImpl,bundledDir:path.join(__dirname,'..','data','codes'),github:{owner:'NekoSuneProjectsNPM',repo:'game-tracker',branch:'JsonData',directory:'codes/games'},syncFiles:[FILE]});
- async function snapshot({refresh=false,signal}={}){if(refresh)await data.sync({signal});const doc=await data.get(FILE);for(const k of Object.values(GROUPS))if(!Array.isArray(doc[k]))throw Error('Invalid HSR code archive: '+k);return doc;}
+ async function archive({refresh=false,signal}={}){if(refresh)await data.sync({signal});const doc=await data.get(FILE);for(const k of Object.values(GROUPS))if(!Array.isArray(doc[k]))throw Error('Invalid HSR code archive: '+k);return doc;}
  function filter(rows,{hasCode,status,category,limit}={}){
    if(hasCode!==undefined&&typeof hasCode!=='boolean')throw new TypeError('hasCode must be boolean');
    if(status!==undefined&&!Object.hasOwn(GROUPS,norm(status)))throw new RangeError('Invalid status');
@@ -19,6 +30,6 @@ function createCodes({cacheDir,githubToken,fetchImpl}={}){
  // The archive contains scraped names and stale "active" statuses.
  // Therefore verifiedActive intentionally returns no unverified records.
  async function verifiedActive(){return [];}
- return Object.freeze({snapshot,all,active:opts=>group('active',opts),expired:opts=>group('expired',opts),unknown:opts=>group('unknown',opts),get,search,verifiedActive,data,sync:opts=>data.sync(opts)});
+ return Object.freeze({archive,watch,live:live||null,snapshot,all,active:opts=>group('active',opts),expired:opts=>group('expired',opts),unknown:opts=>group('unknown',opts),get,search,verifiedActive,data,sync:opts=>data.sync(opts)});
 }
 module.exports={createCodes};

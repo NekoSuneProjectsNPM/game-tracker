@@ -1,6 +1,6 @@
 {
   "name": "@nekosuneprojects/honkaistarrail-api",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Local-first Honkai: Star Rail game and character JSON, redeem-code archive, and optional Enka.Network HSR public UID profiles.",
   "main": "index.js",
   "type": "commonjs",
@@ -10,7 +10,8 @@
   "scripts": {
     "check": "node scripts/validate-package.js",
     "test": "node --test",
-    "prepack": "npm run check && npm test"
+    "prepack": "npm run check && npm test",
+    "update-data": "node scripts/update-data.js"
   },
   "repository": {
     "type": "git",
@@ -25,7 +26,9 @@
     "redeem-codes",
     "characters",
     "enka-network",
-    "local-json"
+    "local-json",
+    "live",
+    "realtime"
   ],
   "files": [
     "index.js",

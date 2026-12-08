@@ -73,3 +73,23 @@ The bundled JSON is synchronized with the corrected `JsonData` source archive:
 - Two codes, `5S6ZHRWTDNJB` and `4TKSX77Y58QK`, remain in the historic Expired bucket; recent trackers disagree about their current status. Do not promote without reliable verification.
 
 The 7 November playable roster excludes Aeon ★ Aha, whose debut is officially announced for **11 November 2026**. No future character was marked released in this package. Data synchronization is optional and may refresh local content from `JsonData`.
+
+## Live code updates (NekoSune Game Tracker)
+
+Codes are now kept up to date from https://gametracker.nekosunevr.co.uk with **no API key**. The keyless feed `/api/public/codes/{game}` is merged over the audited JsonData archive and the copy bundled in this package. Live records win, except that `expired` is final and a past `expiresAt` always means expired. Every download is cached on disk, so reads keep working offline.
+
+```js
+await tracker.codes.active();                 // refreshes the cached feed when it is older than 10 minutes
+await tracker.codes.active({ live: true });   // download now
+await tracker.codes.active({ live: false });  // archive only, no website request
+
+const watcher = tracker.watch({ intervalMs: 5 * 60 * 1000 });   // minimum 30 s; the timer is unref()'d
+watcher.on('codes', ({ added, expired }) => {
+  for (const c of added) console.log('New code', c.code);
+  for (const c of expired) console.log('Expired', c.code);
+});
+watcher.on('error', err => console.warn(err.message));
+// watcher.stop();
+```
+
+Options: `live: false` (or `NEKOSUNE_GAMETRACKER_LIVE=0`) never contacts the website; `liveMaxAgeMs` (default 600000); `gameTrackerApiKey: 'nst_...'` is optional and only used if the public feed is unavailable. `npm run update-data` refreshes the bundled `data/codes/*.json` from the website before a release.
