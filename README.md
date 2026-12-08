@@ -296,3 +296,23 @@ The manual action has **registry** (both/npmjs/github) and **npm_auth** (token/t
 
 A failed job does not mean the package was published: check the registry package listing. If only one registry succeeded, re-run with **registry = npmjs** or **registry = github** to avoid re-publishing an existing immutable version. The workflow does not automatically bump any version and does not publish on pushes.
 
+
+## Live updates from NekoSune Game Tracker (1.1.0)
+
+No API key is needed. Codes merge the keyless feed `https://gametracker.nekosunevr.co.uk/api/public/codes/warframe` over the JsonData archive. Live records win, except that `expired` is final. `world()` returns the website's cached Warframe world summary (open-world cycles, sortie, fissures, Baro). Everything is cached on disk under `cacheDir`, so reads keep working offline.
+
+```js
+const Warframe = require('@nekosuneprojects/warframe-api');
+const warframeTracker = Warframe.createTracker();
+
+await warframeTracker.codes.active();                 // refreshes when the cached feed is >10 min old
+await warframeTracker.codes.active({ live: false });  // archive only
+const world = await warframeTracker.world();          // { gameName, badges, highlights, sections, fetchedAt }
+
+const watcher = warframeTracker.watch({ intervalMs: 5 * 60 * 1000 });
+watcher.on('codes', ({ added, expired }) => console.log(added.map(c => c.code), expired.map(c => c.code)));
+watcher.on('world', ({ profile }) => console.log(profile.highlights));
+watcher.on('error', err => console.warn(err.message));
+```
+
+Options: `live: false` (or `NEKOSUNE_GAMETRACKER_LIVE=0`), `liveMaxAgeMs`, and optional `gameTrackerApiKey: 'nst_...'`. `npm run update-data` refreshes the bundled `data/codes/warframe.json` before a release.

@@ -12,7 +12,8 @@ function validate(source) {
   }
   return source;
 }
-function createWarframeCodes({cacheDir,githubToken,fetchImpl}={}) {
+function createWarframeCodes({cacheDir,githubToken,fetchImpl,live}={}) {
+  const LIVE_GAME='warframe';
   const storage = createDataStore({
     gameId:'warframe-codes',
     cacheDir:cacheDir ? path.join(path.resolve(cacheDir),'codes') : undefined,
@@ -21,11 +22,22 @@ function createWarframeCodes({cacheDir,githubToken,fetchImpl}={}) {
     syncFiles:[FILE],
     githubToken,fetchImpl
   });
-  async function raw() { return validate(await storage.get(FILE)); }
-  async function list({status,category,claimType,hasCode,limit}={}) {
+  async function archive() { return validate(await storage.get(FILE)); }
+  // Live NekoSune Game Tracker codes merged over the JsonData archive (src/gametracker-live.js).
+  // live: 'auto' (default, refresh when stale) | true (download now) | false (archive only)
+  async function raw({live:mode='auto',signal}={}) {
+    const doc=await archive();
+    if(!live||mode===false) return doc;
+    return validate(await live.overlay(doc,LIVE_GAME,{refresh:mode,signal}));
+  }
+  function watch(options={}) {
+    if(!live) throw new Error('Live updates are not available');
+    return live.watch({world:false,...options,games:[LIVE_GAME],merge:async()=>live.overlay(await archive(),LIVE_GAME,{refresh:false})});
+  }
+  async function list({status,category,claimType,hasCode,limit,live:liveMode}={}) {
     if (status !== undefined && !Object.hasOwn(GROUPS,status)) throw new RangeError('status must be active, expired, or unknown');
     if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) throw new RangeError('limit must be a positive integer');
-    const doc=await raw();
+    const doc=await raw({live:liveMode});
     const keys=status ? [GROUPS[status]] : Object.values(GROUPS);
     let entries=keys.flatMap(key=>doc[key]);
     if (category !== undefined) entries=entries.filter(item=>normalise(item.category)===normalise(category));
@@ -61,8 +73,8 @@ function createWarframeCodes({cacheDir,githubToken,fetchImpl}={}) {
     }
     return results[0];
   }
-  async function summary() {
-    const doc=await raw(); const groups={};let total=0;let redeemable=0;
+  async function summary(options={}) {
+    const doc=await raw(options); const groups={};let total=0;let redeemable=0;
     for(const [status,key] of Object.entries(GROUPS)) {
       const entries=doc[key];
       const withCode=entries.filter(item=>typeof item.code==='string' && item.code.trim()).length;
@@ -72,7 +84,7 @@ function createWarframeCodes({cacheDir,githubToken,fetchImpl}={}) {
     return {total,withCode:redeemable,withoutCode:total-redeemable,groups};
   }
   return Object.freeze({
-    raw,list,active:options=>list({...options,status:'active'}),
+    raw,archive,watch,list,active:options=>list({...options,status:'active'}),
     expired:options=>list({...options,status:'expired'}),
     unknown:options=>list({...options,status:'unknown'}),
     search,get,summary,sync:options=>storage.sync(options),

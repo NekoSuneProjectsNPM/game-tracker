@@ -1,6 +1,6 @@
 {
   "name": "@nekosuneprojects/warframe-api",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "WarframeStat.us live API, offline Warframe characters, and redeem-code/glyph JSON browsing with independent GitHub synchronization.",
   "main": "index.js",
   "type": "commonjs",
@@ -24,7 +24,9 @@
     "game-tracker",
     "redeem-codes",
     "glyphs",
-    "creator-glyphs"
+    "creator-glyphs",
+    "live",
+    "realtime"
   ],
   "author": "NekoSuneVR",
   "license": "MIT",
@@ -41,7 +43,8 @@
   "scripts": {
     "test": "node --test",
     "check": "node scripts/validate-package.js",
-    "prepack": "npm run check && npm test"
+    "prepack": "npm run check && npm test",
+    "update-data": "node scripts/update-data.js"
   },
   "publishConfig": {
     "access": "public",

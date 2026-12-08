@@ -4,6 +4,8 @@ const {createWarframeClient,parameter,optionsQuery}=require('./warframe-client')
 const {createDataStore}=require('./data-store');
 const {createCatalog}=require('./catalog');
 const {createWarframeCodes}=require('./warframe-codes');
+const {createLiveFeed}=require('./gametracker-live');
+const dataSource=require('./data-source');
 const {createWFCD,createMarketQuery,createUpdateMonitor}=require('./wfcd');
 const {TrackerError}=require('./client-error');
 
@@ -14,7 +16,7 @@ function platformOf(value) {
   if(!provider.platforms.includes(p))throw new RangeError('Unsupported platform '+p);
   return p;
 }
-function createWarframeTracker({platform='pc',language='en',timeoutMs=15000,cacheDir,githubToken,fetchImpl}={}) {
+function createWarframeTracker({platform='pc',language='en',timeoutMs=15000,cacheDir,githubToken,fetchImpl,live,liveMaxAgeMs,gameTrackerApiKey}={}) {
   const selected=platformOf(platform);
   const {request}=createWarframeClient({language,timeoutMs,fetchImpl});
   const data=createDataStore({
@@ -39,7 +41,12 @@ function createWarframeTracker({platform='pc',language='en',timeoutMs=15000,cach
     if (options.refresh === true) await data.sync({ signal: options.signal });
     return catalog.search(query, options);
   }
-  const codes=createWarframeCodes({cacheDir,githubToken,fetchImpl});
+  // Keyless live codes and world summary from NekoSune Game Tracker, cached on disk.
+  // live:false or NEKOSUNE_GAMETRACKER_LIVE=0 turns them off.
+  const liveFeed=createLiveFeed({gameId:'warframe',codeGames:dataSource.live.codeGames,worldGames:dataSource.live.worldGames,
+    cacheDir:cacheDir?require('node:path').join(require('node:path').resolve(cacheDir),'codes'):undefined,
+    apiKey:gameTrackerApiKey,fetchImpl,live,...(liveMaxAgeMs!==undefined?{maxAgeMs:liveMaxAgeMs}:{})});
+  const codes=createWarframeCodes({cacheDir,githubToken,fetchImpl,live:liveFeed});
   const wfcd=createWFCD({cacheDir,githubToken,fetchImpl});
   const worldstate=(field,options={})=>{
     if(typeof field!=='string' || !/^[a-zA-Z][a-zA-Z0-9]*$/.test(field)) throw new TypeError('Invalid worldstate field');
@@ -98,6 +105,10 @@ function createWarframeTracker({platform='pc',language='en',timeoutMs=15000,cach
     api:fullApi,
     data,
     codes,
+    // world(): the website's keyless Warframe world summary (cycles, sortie, fissures, Baro), cached 60 s.
+    world:(slug,options)=>liveFeed.world(slug,options),
+    watch:options=>liveFeed.watch({...options,merge:async(game)=>liveFeed.overlay(await codes.archive(),game,{refresh:false})}),
+    live:liveFeed,
     wfcd,
     market:createMarketQuery,
     createUpdateMonitor,
