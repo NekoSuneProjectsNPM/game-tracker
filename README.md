@@ -72,3 +72,23 @@ The four originally reported-active game codes remain unchanged. Five confirmed 
 `DVME2MOHOQJT` is included as **Unknown / conflicting sources** because [Beebom](https://beebom.com/wuthering-waves-redeem-codes/amp/) and [Shane the Gamer](https://www.shanethegamer.com/redeem-codes/wuthering-waves-codes/) reported it active, whereas [KeyGold](https://keygold.gg/blog/detail/wuthering-waves-redeem-codes) reported it expired. Do not advertise it as working without actual redemption.
 
 `WUTHERINGGIFT` remains reported active, but its Shell Credit reward quantity is now `null` because reliable trackers list either **10,000 or 15,000**; the ambiguous amount must not be invented. The historically expired PC-only `WUWA4PC` entry is explicitly flagged as disputed by newer trackers. These corrections bring the archive to **78 total entries: 4 Active, 73 Expired, 1 Unknown**. The source statuses are not account-level redemption proofs.
+
+## Live code updates (NekoSune Game Tracker)
+
+Codes are now kept up to date from https://gametracker.nekosunevr.co.uk with **no API key**. The keyless feed `/api/public/codes/{game}` is merged over the audited JsonData archive and the copy bundled in this package. Live records win, except that `expired` is final and a past `expiresAt` always means expired. Every download is cached on disk, so reads keep working offline.
+
+```js
+await tracker.codes.active();                 // refreshes the cached feed when it is older than 10 minutes
+await tracker.codes.active({ live: true });   // download now
+await tracker.codes.active({ live: false });  // archive only, no website request
+
+const watcher = tracker.watch({ intervalMs: 5 * 60 * 1000 });   // minimum 30 s; the timer is unref()'d
+watcher.on('codes', ({ added, expired }) => {
+  for (const c of added) console.log('New code', c.code);
+  for (const c of expired) console.log('Expired', c.code);
+});
+watcher.on('error', err => console.warn(err.message));
+// watcher.stop();
+```
+
+Options: `live: false` (or `NEKOSUNE_GAMETRACKER_LIVE=0`) never contacts the website; `liveMaxAgeMs` (default 600000); `gameTrackerApiKey: 'nst_...'` is optional and only used if the public feed is unavailable. `npm run update-data` refreshes the bundled `data/codes/*.json` from the website before a release.
