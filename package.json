@@ -1,6 +1,6 @@
 {
   "name": "@nekosuneprojects/zenlesszonezero-api",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Local-first ZZZ Agents, game data and redeem codes, plus optional Enka.Network public UID player showcases.",
   "main": "index.js",
   "type": "commonjs",
@@ -10,7 +10,8 @@
   "scripts": {
     "check": "node scripts/validate-package.js",
     "test": "node --test",
-    "prepack": "npm run check && npm test"
+    "prepack": "npm run check && npm test",
+    "update-data": "node scripts/update-data.js"
   },
   "repository": {
     "type": "git",
@@ -31,7 +32,9 @@
     "uid",
     "player-showcase",
     "drive-discs",
-    "w-engines"
+    "w-engines",
+    "live",
+    "realtime"
   ],
   "files": [
     "index.js",

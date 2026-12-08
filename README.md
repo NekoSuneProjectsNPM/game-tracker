@@ -113,3 +113,23 @@ The Enka API has dynamic UID rate limits. To avoid unnecessary requests, the mod
 Read [Enka's ZZZ data documentation](https://github.com/EnkaNetwork/API-docs/blob/master/docs/zzz/api.md) for `AvatarList`, W-Engine and Drive Disc field definitions. Item IDs are **not automatically decoded to item names**; doing so requires an additional local game-data mapping. Use a Node.js backend for live requests, since setting User-Agent is restricted in browsers.
 
 All ordinary `character()`, `characters.list()`, and `codes` methods remain offline. Live Enka responses are only fetched when an `enka` or `player` method is called.
+
+## Live code updates (NekoSune Game Tracker)
+
+Codes are now kept up to date from https://gametracker.nekosunevr.co.uk with **no API key**. The keyless feed `/api/public/codes/{game}` is merged over the audited JsonData archive and the copy bundled in this package. Live records win, except that `expired` is final and a past `expiresAt` always means expired. Every download is cached on disk, so reads keep working offline.
+
+```js
+await tracker.codes.active();                 // refreshes the cached feed when it is older than 10 minutes
+await tracker.codes.active({ live: true });   // download now
+await tracker.codes.active({ live: false });  // archive only, no website request
+
+const watcher = tracker.watch({ intervalMs: 5 * 60 * 1000 });   // minimum 30 s; the timer is unref()'d
+watcher.on('codes', ({ added, expired }) => {
+  for (const c of added) console.log('New code', c.code);
+  for (const c of expired) console.log('Expired', c.code);
+});
+watcher.on('error', err => console.warn(err.message));
+// watcher.stop();
+```
+
+Options: `live: false` (or `NEKOSUNE_GAMETRACKER_LIVE=0`) never contacts the website; `liveMaxAgeMs` (default 600000); `gameTrackerApiKey: 'nst_...'` is optional and only used if the public feed is unavailable. `npm run update-data` refreshes the bundled `data/codes/*.json` from the website before a release.
