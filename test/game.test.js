@@ -1,0 +1,27 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const Game = require('../index');
+const source = require('../src/data-source');
+
+const offline = async () => { throw new Error('network disabled in tests'); };
+
+test('cookierunkingdom package is configured for its JsonData folder and live slugs', () => {
+  assert.equal(source.gameId, "cookierunkingdom");
+  assert.deepEqual([...source.live.codeGames], ["cookie-run-kingdom"]);
+  assert.deepEqual([...source.live.worldGames], []);
+});
+
+test('cookierunkingdom works offline from bundled JSON', async () => {
+  const cacheDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cookierunkingdom-test-'));
+  try {
+    const tracker = Game({ cacheDir, live: false, fetchImpl: offline });
+    assert.equal((await tracker.About()).name, "Cookie Run: Kingdom");
+    const doc = await tracker.codes.snapshot();
+    for (const key of ['Active', 'Expired', 'Unknown']) assert.ok(Array.isArray(doc[key]), key);
+    assert.equal(typeof tracker.codes.watch, 'function');
+  } finally { await fs.rm(cacheDir, { recursive: true, force: true }); }
+});
